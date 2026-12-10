@@ -11,7 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 
 /** Una voce della verifica autorizzazioni. ok = null -> non verificabile in automatico. */
 data class Check(
-    val title: String, val why: String, val ok: Boolean?, val fix: (() -> Intent)?, val copy: String? = null,
+    val title: String, val why: String, val ok: Boolean?, val copy: String? = null, val fix: (() -> Intent)?,
 )
 
 object Checks {
@@ -50,8 +50,8 @@ object Checks {
                 "Oppo/Xiaomi spengono l'Accessibilità quando puliscono le app. Con questo permesso Blocco App la riaccende da sola. " +
                     "Si dà UNA volta da PC (cavo USB, Debug USB attivo) o dal telefono con LADB: copia il comando ed eseguilo.",
                 AccWatchdog.canFix(ctx),
-                null,
                 copy = AccWatchdog.command(ctx),
+                fix = null,
             ))
             add(Check(
                 "Notifiche",
