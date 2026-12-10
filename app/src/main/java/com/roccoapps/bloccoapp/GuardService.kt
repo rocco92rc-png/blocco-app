@@ -33,6 +33,8 @@ class GuardService : Service() {
         override fun run() {
             runCatching {
                 Prefs.setDiag(this@GuardService, "guard_loop", System.currentTimeMillis().toString())
+                if (!Policy.isOwner(this@GuardService) || Prefs.limits(this@GuardService).isNotEmpty())
+                    AccWatchdog.ensure(this@GuardService)
                 val day = Limits.today()
                 val changed = Limits.tick(this@GuardService)
                 if (changed || day != lastDay) { lastDay = day; Policy.apply(this@GuardService) }

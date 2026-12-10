@@ -146,5 +146,6 @@ class UpdatedReceiver : BroadcastReceiver() {
         Policy.apply(context)
         runCatching { Work.schedule(context) }
         com.roccoapps.bloccoapp.GuardService.start(context)
+        com.roccoapps.bloccoapp.AccWatchdog.ensure(context)
     }
 }

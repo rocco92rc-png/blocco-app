@@ -9,6 +9,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Policy.apply(context)
         GuardService.start(context)
+        AccWatchdog.ensure(context)
         runCatching { Work.schedule(context) }
     }
 }

@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         Policy.apply(this)
         if (Policy.isOwner(this) || Prefs.basicMode(this)) {
+            AccWatchdog.ensure(this)
             GuardService.start(this)
             Work.schedule(this)
         }
@@ -556,7 +557,12 @@ class MainActivity : ComponentActivity() {
                             Text(c.title, fontWeight = FontWeight.Medium)
                             Text(c.why, style = MaterialTheme.typography.bodySmall)
                         }
-                        if (c.ok != true && c.fix != null) TextButton(onClick = {
+                        if (c.ok != true && c.copy != null) TextButton(onClick = {
+                            getSystemService(ClipboardManager::class.java)
+                                .setPrimaryClip(ClipData.newPlainText("cmd", c.copy))
+                            toast("Comando copiato: ${c.copy}")
+                        }) { Text("Copia") }
+                        else if (c.ok != true && c.fix != null) TextButton(onClick = {
                             runCatching { startActivity(c.fix.invoke()) }.onFailure {
                                 runCatching {
                                     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -592,6 +598,8 @@ class MainActivity : ComponentActivity() {
             add("Accessibilità collegata: " + ago("acc_conn"))
             add("Accessibilità ultimo controllo: " + ago("acc_loop"))
             add("Servizio limiti ultimo controllo: " + ago("guard_loop"))
+            add("Riaccensioni automatiche Accessibilità: " + (Prefs.diag(ctx, "acc_fixes") ?: "0") +
+                (Prefs.diag(ctx, "acc_fix_last")?.toLongOrNull()?.let { " (ultima " + java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.ITALY).format(java.util.Date(it)) + ")" } ?: ""))
             add("Sessione attuale: " + (Prefs.diag(ctx, "session") ?: "-") + " min")
             add("App in primo piano rilevata: " + (Prefs.diag(ctx, "fg")?.let { labelOf(it, null) } ?: "-"))
             limits.forEach { (p, m) ->
